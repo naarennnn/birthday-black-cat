@@ -17,7 +17,7 @@
       --shadow: 0 22px 50px rgba(44, 40, 37, 0.14);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -165,6 +165,7 @@
       height: auto;
       object-fit: contain;
       flex-shrink: 0;
+      mix-blend-mode: multiply;
     }
 
     .letter-body {
@@ -205,7 +206,7 @@
       color: var(--muted);
     }
 
-    /* Trigger kucing setelah surat ditutup (lebih hidup, bukan sekadar label klasik) */
+    /* Trigger kucing setelah surat ditutup */
     .hello-cat-box {
       display: none;
       margin-top: 26px;
@@ -496,36 +497,19 @@ You deserve good things, Ian. Always. ♡`;
       open: ['./assets/letter-in-envelope.png', './letter in envelope (1).png'],
       out: ['./assets/kertasnya-udah-di-luar.png', './kertasnya udah di luar (1).png'],
       paper: ['./assets/kertas.png', './kertas.jpg'],
-      catBday: ['./assets/cat-birthday.png', './Cat Birthday (1).png'],
+      catBday: [
+        './catBday/Cat-Birthday.png',
+        './catBday/cat-birthday.png',
+        './assets/Cat-Birthday.png',
+        './assets/cat-birthday.png',
+        './Cat Birthday (1).png'
+      ],
       catLove: ['./assets/cat-love.png', './cat love (1).png'],
       helloCat: ['./assets/hello-cat.png', './hello cat (1).png'],
-      sticky: ['./assets/sticky-note.jpg', './sticky note (1).jpg'],
+      sticky: ['./assets/sticky-note.png', './assets/sticky-note.jpg', './sticky note (1).jpg'],
       shyCat: ['./assets/shy-cat.png', './shy cat (1).png'],
       audio: ['./assets/nothing.mp3', './nothing.mp3']
     };
-
-    const resolved = {};
-    Object.keys(ASSET_CANDIDATES).forEach((key) => {
-      if (key === 'audio') return;
-      const list = ASSET_CANDIDATES[key];
-      let idx = 0;
-      const probe = new Image();
-      probe.onload = () => {
-        resolved[key] = probe.src;
-        if (key === 'paper') letterShell.style.backgroundImage = `linear-gradient(rgba(246,239,227,0.82), rgba(246,239,227,0.86)), url("${probe.src}")`;
-        if (key === 'sticky') stickyCard.style.backgroundImage = `linear-gradient(rgba(251,248,242,0.86), rgba(251,248,242,0.9)), url("${probe.src}")`;
-        if (key === 'catBday') catBirthdayImg.src = probe.src;
-        if (key === 'catLove') catLoveImg.src = probe.src;
-        if (key === 'helloCat') helloCatImg.src = probe.src;
-        if (key === 'shyCat') shyCatImg.src = probe.src;
-        if (key === 'closed' && state === 0) envelopeImg.src = probe.src;
-      };
-      probe.onerror = () => {
-        idx++;
-        if (idx < list.length) probe.src = list[idx];
-      };
-      probe.src = list[0];
-    });
 
     const page = document.getElementById('page');
     const envelopeStage = document.getElementById('envelopeStage');
@@ -550,6 +534,43 @@ You deserve good things, Ian. Always. ♡`;
     let state = 0;
     let typingTimer = null;
     let isTyping = false;
+
+    const resolved = {};
+    function applyResolvedAsset(key, url) {
+      resolved[key] = url;
+      if (key === 'paper') {
+        letterShell.style.backgroundImage = `linear-gradient(rgba(246,239,227,0.82), rgba(246,239,227,0.86)), url("${url}")`;
+      } else if (key === 'sticky') {
+        stickyCard.style.backgroundImage = `linear-gradient(rgba(251,248,242,0.86), rgba(251,248,242,0.9)), url("${url}")`;
+      } else if (key === 'catBday') {
+        catBirthdayImg.src = url;
+      } else if (key === 'catLove') {
+        catLoveImg.src = url;
+      } else if (key === 'helloCat') {
+        helloCatImg.src = url;
+      } else if (key === 'shyCat') {
+        shyCatImg.src = url;
+      } else if (key === 'closed' && state === 0) {
+        envelopeImg.src = url;
+      } else if (key === 'open' && state === 1) {
+        envelopeImg.src = url;
+      } else if (key === 'out' && state === 2) {
+        envelopeImg.src = url;
+      }
+    }
+
+    Object.keys(ASSET_CANDIDATES).forEach((key) => {
+      if (key === 'audio') return;
+      const list = ASSET_CANDIDATES[key];
+      let idx = 0;
+      const probe = new Image();
+      probe.onload = () => applyResolvedAsset(key, list[idx]);
+      probe.onerror = () => {
+        idx++;
+        if (idx < list.length) probe.src = list[idx];
+      };
+      probe.src = list[0];
+    });
 
     function triggerJelly() {
       envelopeWrap.classList.remove('jiggly-hit');
@@ -669,7 +690,7 @@ You deserve good things, Ian. Always. ♡`;
     let audioStarted = false;
 
     bgAudio.src = ASSET_CANDIDATES.audio[0];
-    bgAudio.volume = 0;
+    bgAudio.volume = parseFloat(volSlider.value || '0.38');
 
     function fadeVolumeTo(target, duration = 900) {
       const startVol = bgAudio.volume;
@@ -685,23 +706,29 @@ You deserve good things, Ian. Always. ♡`;
     function startAudioOnce() {
       if (audioStarted) return;
       audioStarted = true;
+      bgAudio.volume = Math.min(parseFloat(volSlider.value || '0.38'), 0.08);
       bgAudio.play().then(() => {
         musicBar.classList.add('playing');
         playBtn.textContent = '❚❚';
         fadeVolumeTo(parseFloat(volSlider.value || '0.38'));
-      }).catch(() => {});
+      }).catch(() => {
+        audioStarted = false;
+      });
     }
 
     playBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (bgAudio.paused) {
+        bgAudio.volume = Math.min(parseFloat(volSlider.value || '0.38'), 0.08);
         bgAudio.play().then(() => {
+          audioStarted = true;
           musicBar.classList.add('playing');
           playBtn.textContent = '❚❚';
           fadeVolumeTo(parseFloat(volSlider.value || '0.38'), 400);
         }).catch(() => {});
       } else {
         bgAudio.pause();
+        audioStarted = false;
         musicBar.classList.remove('playing');
         playBtn.textContent = '▶';
       }
