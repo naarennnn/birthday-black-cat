@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untuk Ian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #efe8de;
+      --ink: #2c2825;
+      --muted: #6c635b;
+      --pill: #3c3a2c;
+      --pill-accent: #e8b4b8;
+      --shadow: 0 22px 50px rgba(44, 40, 37, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 250, 242, 0.85), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(215, 199, 178, 0.55), transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Patrick Hand', 'Caveat', cursive;
+      overflow-x: hidden;
+    }
+
+    .page {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 144px;
+      position: relative;
+    }
+
+    /* Stage Amplop */
+    .envelope-stage {
+      width: min(540px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stage-label {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      text-align: center;
+      margin: 0;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(440px, 86vw);
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 18px 28px rgba(44, 40, 37, 0.16));
+    }
+
+    .envelope-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .tap-badge {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2.6rem, 7vw, 4rem);
+      font-weight: 700;
+      color: #26211d;
+      text-shadow: 0 2px 14px rgba(255, 250, 244, 0.95);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .envelope-stage.is-ready-to-open .tap-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Jiggly diperhalus: napas tipis saja */
+    .jiggly {
+      animation: jellySoft 5.5s ease-in-out infinite;
+    }
+
+    .jiggly-hit {
+      animation: jellyTap 0.42s cubic-bezier(0.22, 1.22, 0.36, 1);
+    }
+
+    @keyframes jellySoft {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      50% { transform: scale(1.012, 0.99) rotate(0.35deg); }
+    }
+
+    @keyframes jellyTap {
+      0% { transform: scale(1, 1); }
+      40% { transform: scale(1.045, 0.96) rotate(-0.8deg); }
+      100% { transform: scale(1, 1) rotate(0deg); }
+    }
+
+    /* Surat Utama */
+    .letter-shell {
+      display: none;
+      width: min(820px, 94vw);
+      background-color: #f6efe3;
+      background-size: cover;
+      background-position: center;
+      border-radius: 18px;
+      padding: clamp(28px, 5vw, 60px) clamp(24px, 6vw, 72px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(44, 40, 37, 0.08);
+      position: relative;
+      cursor: pointer;
+      animation: letterPop 0.45s cubic-bezier(0.2, 1.15, 0.3, 1);
+    }
+
+    .letter-shell.active { display: block; }
+
+    @keyframes letterPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 26px;
+      border-bottom: 1px dashed rgba(44, 40, 37, 0.18);
+      padding-bottom: 16px;
+    }
+
+    .letter-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    .cat-birthday {
+      width: clamp(86px, 15vw, 132px);
+      height: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .letter-body {
+      font-size: clamp(1.28rem, 2.2vw, 1.62rem);
+      line-height: 1.72;
+      white-space: pre-line;
+      color: var(--ink);
+      min-height: 240px;
+    }
+
+    /* Kucing penutup surat: tersembunyi sampai ngetik selesai */
+    .letter-footer {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1);
+    }
+
+    .letter-footer.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .cat-love {
+      width: clamp(96px, 16vw, 140px);
+      height: auto;
+      mix-blend-mode: multiply;
+    }
+
+    .letter-hint {
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    /* Trigger kucing setelah surat ditutup (lebih hidup, bukan sekadar label klasik) */
+    .hello-cat-box {
+      display: none;
+      margin-top: 26px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    .hello-cat-box.visible { display: flex; }
+
+    .peek-pill {
+      font-size: 1.05rem;
+      color: var(--ink);
+      background: #fbf7f0;
+      padding: 5px 15px;
+      border-radius: 999px;
+      border: 1px dashed rgba(44, 40, 37, 0.25);
+      box-shadow: 0 6px 16px rgba(44, 40, 37, 0.08);
+      transition: transform 0.25s ease;
+    }
+
+    .hello-cat-box:hover .peek-pill {
+      transform: translateY(-2px);
+    }
+
+    .hello-cat-box img {
+      width: clamp(110px, 18vw, 150px);
+      mix-blend-mode: multiply;
+      animation: catPeek 3.4s ease-in-out infinite;
+    }
+
+    @keyframes catPeek {
+      0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-3px); }
+    }
+
+    /* Ending epilog hangat setelah sticky note dibaca */
+    .ending-card {
+      display: none;
+      margin-top: 28px;
+      width: min(560px, 92vw);
+      background: rgba(251, 247, 240, 0.9);
+      border: 1px solid rgba(44, 40, 37, 0.12);
+      border-radius: 16px;
+      padding: 22px 26px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(44, 40, 37, 0.08);
+    }
+
+    .ending-card.visible { display: block; }
+
+    .ending-quote {
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      margin: 0 0 6px;
+    }
+
+    .ending-sub {
+      font-size: 1.12rem;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .ending-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.05rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(44, 40, 37, 0.22);
+      background: #f6efe3;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover { background: #ebe1d1; }
+
+    /* Modal Sticky Note */
+    .note-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 31, 27, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px 136px;
+      z-index: 40;
+      overflow-y: auto;
+    }
+
+    .note-backdrop.open { display: flex; }
+
+    .sticky-card {
+      position: relative;
+      width: min(620px, 94vw);
+      max-height: calc(100vh - 170px);
+      overflow-y: auto;
+      background-color: #fbf8f2;
+      background-size: cover;
+      background-position: center;
+      border-radius: 14px;
+      padding: clamp(26px, 5vw, 48px) clamp(24px, 5vw, 52px);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(44, 40, 37, 0.12);
+    }
+
+    .note-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(44, 40, 37, 0.2);
+      background: #f6efe3;
+      color: var(--ink);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .sticky-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      margin: 0 0 16px;
+    }
+
+    .sticky-body {
+      font-size: clamp(1.22rem, 2.1vw, 1.5rem);
+      line-height: 1.68;
+      white-space: pre-line;
+    }
+
+    .shy-cat {
+      display: block;
+      margin: 18px 0 0 auto;
+      width: clamp(92px, 15vw, 130px);
+      mix-blend-mode: multiply;
+    }
+
+    /* Music Pill Bar */
+    .music-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(520px, 92vw);
+      height: 68px;
+      background: var(--pill);
+      color: #f7f2ea;
+      border-radius: 999px;
+      padding: 10px 18px 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 14px 32px rgba(28, 26, 20, 0.28);
+    }
+
+    .play-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pill-accent);
+      color: #241f1c;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .track-meta { flex: 1; min-width: 0; }
+    .track-title { font-family: 'Caveat', cursive; font-size: 1.35rem; line-height: 1.05; }
+    .track-artist { font-size: 0.92rem; opacity: 0.8; }
+
+    .eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+    .eq i { display: block; width: 3px; height: 5px; background: var(--pill-accent); border-radius: 2px; }
+    .music-bar.playing .eq i { animation: eqBounce 0.7s ease-in-out infinite; }
+    .music-bar.playing .eq i:nth-child(2) { animation-delay: 0.15s; }
+    .music-bar.playing .eq i:nth-child(3) { animation-delay: 0.3s; }
+    .music-bar.playing .eq i:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    .vol-wrap input[type="range"] { width: 78px; accent-color: var(--pill-accent); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="page" id="page">
+    <section class="envelope-stage" id="envelopeStage" aria-label="Amplop hadiah">
+      <p class="stage-label" id="stageLabel">i have something for you</p>
+      <div class="envelope-wrap jiggly" id="envelopeWrap">
+        <img id="envelopeImg" alt="Amplop" />
+        <div class="tap-badge" id="tapBadge">tap</div>
+      </div>
+    </section>
+
+    <article class="letter-shell" id="letterShell" aria-label="Surat ulang tahun">
+      <header class="letter-header">
+        <h1 class="letter-title">happy bibirthday cat</h1>
+        <img class="cat-birthday" id="catBirthdayImg" alt="Kucing ulang tahun" />
+      </header>
+      <div class="letter-body" id="letterBody"></div>
+      <footer class="letter-footer" id="letterFooter">
+        <img class="cat-love" id="catLoveImg" alt="Stiker kucing cinta" />
+        <span class="letter-hint">Klik surat untuk melipat kembali</span>
+      </footer>
+    </article>
+
+    <div class="hello-cat-box" id="helloCatBox" role="button" tabindex="0">
+      <img id="helloCatImg" alt="Kucing menyapa" />
+      <span class="peek-pill" id="peekPill">psst… ada catatan selipan ↗</span>
+    </div>
+
+    <section class="ending-card" id="endingCard" aria-label="Penutup">
+      <p class="ending-quote">“Semoga tahun ini lebih lembut ke kamu, Ian.”</p>
+      <p class="ending-sub">Nggak perlu dibalas—cukup simpan doa baiknya. Dari kucing hitam yang tetap mendoakan dari jauh.</p>
+      <div class="ending-actions">
+        <button class="ghost-btn" id="reopenNoteBtn" type="button">Buka catatan lagi</button>
+        <button class="ghost-btn" id="replayBtn" type="button">Ulang dari amplop</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="note-backdrop" id="noteBackdrop" role="dialog" aria-modal="true">
+    <div class="sticky-card" id="stickyCard">
+      <button class="note-close" id="noteClose" aria-label="Tutup">×</button>
+      <h2 class="sticky-title">A little notes, just for you</h2>
+      <div class="sticky-body" id="stickyBody"></div>
+      <img class="shy-cat" id="shyCatImg" alt="Kucing malu" />
+    </div>
+  </div>
+
+  <aside class="music-bar" id="musicBar">
+    <button class="play-btn" id="playBtn" aria-label="Putar atau jeda">▶</button>
+    <div class="track-meta">
+      <div class="track-title">Nothing</div>
+      <div class="track-artist">Bruno Major</div>
+    </div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="vol-wrap">
+      <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.38" aria-label="Volume" />
+    </div>
+  </aside>
+
+  <audio id="bgAudio" loop preload="metadata"></audio>
+
+  <script>
+    const LETTER_TEXT = `Selamat ulang tahun, Ian.
+
+Semoga di usia yang baru ini, ada lebih banyak hal baik yang datang ke hidup kamu. Semoga segala sesuatu yang sedang kamu usahakan menemukan jalannya, segala yang terasa berat perlahan dimudahkan, dan kamu selalu punya alasan untuk merasa bahagia. Semoga cita-cita kamu dan keinginan kamu selalu tercapai. Selalu bersyukur dengan hati yang damai dan tentram, kepala mu menjadi ringan dengan urusan yang selalu di permudah,
+
+Aku nggak tahu akan sejauh apa perjalanan hidup membawa kita masing-masing, tapi aku selalu berharap kamu tumbuh menjadi seseorang yang lebih bahagia, lebih tenang, dan semakin dekat dengan apa yang kamu impikan.
+
+Terima kasih sudah menjadi bagian dari beberapa cerita dalam hidupku. Ada hal-hal yang mungkin sederhana buat kamu, tapi ternyata berarti sangat berarti buat aku.
+
+Jaga diri baik-baik, ya. Pola makannya di jaga, jangan terlalu sering stres ga baik buat kesahatan kamu. Jangan terus begadang ya, jangan terlalu keras sama diri sendiri. Kamu juga pantas menikmati hidup, bukan cuma sibuk memperjuangkannya.
+
+Semoga tahun ini memperlakukan kamu dengan baik. Bahagia selalu, Ian. Penasehat bebek yang seekor kucing hitam.`;
+
+    const STICKY_TEXT = `Ian, please be happy, okay? Jangan terlalu keras sama diri sendiri. Life is already complicated, so please give yourself a little break sometimes.
+
+Semoga hal-hal baik selalu nemuin jalan ke kamu. I hope you get everything you've been working for, semua doa yang belum sempat kamu ceritakan, dan kebahagiaan yang mungkin selama ini kamu cari.
+
+Don't forget to take care of yourself. Makan yang bener, istirahat yang cukup, and please don't lose that little spark in you.
+
+One more thing, I'm genuinely glad I got to know you. No matter how things turn out, I hope life treats you kindly.
+
+Stay healthy, always be grateful, and keep being you.
+
+You deserve good things, Ian. Always. ♡`;
+
+    const ASSET_CANDIDATES = {
+      closed: ['./assets/masih-di-tutup.png', './masih di tutup (1).png'],
+      open: ['./assets/letter-in-envelope.png', './letter in envelope (1).png'],
+      out: ['./assets/kertasnya-udah-di-luar.png', './kertasnya udah di luar (1).png'],
+      paper: ['./assets/kertas.png', './kertas.jpg'],
+      catBday: ['./assets/cat-birthday.png', './Cat Birthday (1).png'],
+      catLove: ['./assets/cat-love.png', './cat love (1).png'],
+      helloCat: ['./assets/hello-cat.png', './hello cat (1).png'],
+      sticky: ['./assets/sticky-note.jpg', './sticky note (1).jpg'],
+      shyCat: ['./assets/shy-cat.png', './shy cat (1).png'],
+      audio: ['./assets/nothing.mp3', './nothing.mp3']
+    };
+
+    const resolved = {};
+    Object.keys(ASSET_CANDIDATES).forEach((key) => {
+      if (key === 'audio') return;
+      const list = ASSET_CANDIDATES[key];
+      let idx = 0;
+      const probe = new Image();
+      probe.onload = () => {
+        resolved[key] = probe.src;
+        if (key === 'paper') letterShell.style.backgroundImage = `linear-gradient(rgba(246,239,227,0.82), rgba(246,239,227,0.86)), url("${probe.src}")`;
+        if (key === 'sticky') stickyCard.style.backgroundImage = `linear-gradient(rgba(251,248,242,0.86), rgba(251,248,242,0.9)), url("${probe.src}")`;
+        if (key === 'catBday') catBirthdayImg.src = probe.src;
+        if (key === 'catLove') catLoveImg.src = probe.src;
+        if (key === 'helloCat') helloCatImg.src = probe.src;
+        if (key === 'shyCat') shyCatImg.src = probe.src;
+        if (key === 'closed' && state === 0) envelopeImg.src = probe.src;
+      };
+      probe.onerror = () => {
+        idx++;
+        if (idx < list.length) probe.src = list[idx];
+      };
+      probe.src = list[0];
+    });
+
+    const page = document.getElementById('page');
+    const envelopeStage = document.getElementById('envelopeStage');
+    const stageLabel = document.getElementById('stageLabel');
+    const envelopeWrap = document.getElementById('envelopeWrap');
+    const envelopeImg = document.getElementById('envelopeImg');
+    const letterShell = document.getElementById('letterShell');
+    const letterBody = document.getElementById('letterBody');
+    const letterFooter = document.getElementById('letterFooter');
+    const catBirthdayImg = document.getElementById('catBirthdayImg');
+    const catLoveImg = document.getElementById('catLoveImg');
+    const helloCatBox = document.getElementById('helloCatBox');
+    const helloCatImg = document.getElementById('helloCatImg');
+    const peekPill = document.getElementById('peekPill');
+    const endingCard = document.getElementById('endingCard');
+    const noteBackdrop = document.getElementById('noteBackdrop');
+    const stickyCard = document.getElementById('stickyCard');
+    const stickyBody = document.getElementById('stickyBody');
+    const shyCatImg = document.getElementById('shyCatImg');
+    const noteClose = document.getElementById('noteClose');
+
+    let state = 0;
+    let typingTimer = null;
+    let isTyping = false;
+
+    function triggerJelly() {
+      envelopeWrap.classList.remove('jiggly-hit');
+      void envelopeWrap.offsetWidth;
+      envelopeWrap.classList.add('jiggly-hit');
+    }
+
+    function renderEnvelopeState() {
+      envelopeStage.style.display = state === 3 ? 'none' : 'flex';
+      envelopeStage.classList.toggle('is-ready-to-open', state === 2);
+      if (state === 0) {
+        stageLabel.textContent = 'i have something for you';
+        envelopeImg.src = resolved.closed || ASSET_CANDIDATES.closed[0];
+      } else if (state === 1) {
+        stageLabel.textContent = '';
+        envelopeImg.src = resolved.open || ASSET_CANDIDATES.open[0];
+      } else if (state === 2) {
+        stageLabel.textContent = '';
+        envelopeImg.src = resolved.out || ASSET_CANDIDATES.out[0];
+      }
+    }
+
+    function revealFooter() {
+      letterFooter.classList.add('revealed');
+    }
+
+    function startTyping(text) {
+      clearInterval(typingTimer);
+      letterBody.textContent = '';
+      letterFooter.classList.remove('revealed');
+      isTyping = true;
+      let i = 0;
+      typingTimer = setInterval(() => {
+        letterBody.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(typingTimer);
+          isTyping = false;
+          revealFooter();
+        }
+      }, 22);
+    }
+
+    function openLetter() {
+      state = 3;
+      endingCard.classList.remove('visible');
+      renderEnvelopeState();
+      letterShell.classList.add('active');
+      startTyping(LETTER_TEXT);
+    }
+
+    envelopeStage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startAudioOnce();
+      triggerJelly();
+      if (state === 0) { state = 1; renderEnvelopeState(); }
+      else if (state === 1) { state = 2; renderEnvelopeState(); }
+      else if (state === 2) { openLetter(); }
+    });
+
+    page.addEventListener('click', () => {
+      startAudioOnce();
+      if (state !== 3) triggerJelly();
+    });
+
+    letterShell.addEventListener('click', () => {
+      if (isTyping) {
+        clearInterval(typingTimer);
+        letterBody.textContent = LETTER_TEXT;
+        isTyping = false;
+        revealFooter();
+        return;
+      }
+      letterShell.classList.remove('active');
+      state = 1;
+      renderEnvelopeState();
+      helloCatBox.classList.add('visible');
+    });
+
+    function openStickyNote() {
+      startAudioOnce();
+      stickyBody.textContent = STICKY_TEXT;
+      noteBackdrop.classList.add('open');
+    }
+
+    helloCatBox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openStickyNote();
+    });
+
+    function closeStickyNote() {
+      noteBackdrop.classList.remove('open');
+      peekPill.textContent = 'baca penutupnya di bawah ↓';
+      endingCard.classList.add('visible');
+    }
+
+    noteClose.addEventListener('click', closeStickyNote);
+    noteBackdrop.addEventListener('click', (e) => {
+      if (e.target === noteBackdrop) closeStickyNote();
+    });
+
+    document.getElementById('reopenNoteBtn').addEventListener('click', openStickyNote);
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      endingCard.classList.remove('visible');
+      helloCatBox.classList.remove('visible');
+      letterShell.classList.remove('active');
+      peekPill.textContent = 'psst… ada catatan selipan ↗';
+      state = 0;
+      renderEnvelopeState();
+    });
+
+    // Audio
+    const bgAudio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playBtn');
+    const musicBar = document.getElementById('musicBar');
+    const volSlider = document.getElementById('volSlider');
+    let audioStarted = false;
+
+    bgAudio.src = ASSET_CANDIDATES.audio[0];
+    bgAudio.volume = 0;
+
+    function fadeVolumeTo(target, duration = 900) {
+      const startVol = bgAudio.volume;
+      const startTime = performance.now();
+      function step(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        bgAudio.volume = startVol + (target - startVol) * p;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function startAudioOnce() {
+      if (audioStarted) return;
+      audioStarted = true;
+      bgAudio.play().then(() => {
+        musicBar.classList.add('playing');
+        playBtn.textContent = '❚❚';
+        fadeVolumeTo(parseFloat(volSlider.value || '0.38'));
+      }).catch(() => {});
+    }
+
+    playBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (bgAudio.paused) {
+        bgAudio.play().then(() => {
+          musicBar.classList.add('playing');
+          playBtn.textContent = '❚❚';
+          fadeVolumeTo(parseFloat(volSlider.value || '0.38'), 400);
+        }).catch(() => {});
+      } else {
+        bgAudio.pause();
+        musicBar.classList.remove('playing');
+        playBtn.textContent = '▶';
+      }
+    });
+
+    volSlider.addEventListener('input', (e) => {
+      e.stopPropagation();
+      bgAudio.volume = parseFloat(volSlider.value);
+    });
+
+    renderEnvelopeState();
+  </script>
+</body>
+</html>
