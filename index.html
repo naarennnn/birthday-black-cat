@@ -2,144 +2,239 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>For You</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #efe8de;
-      --ink: #2c2825;
-      --muted: #6c635b;
-      --pill: #3c3a2c;
-      --pill-accent: #e8b4b8;
-      --shadow: 0 22px 50px rgba(44, 40, 37, 0.14);
+      --bg: #d6c4ae;
+      --surface: #efe4d3;
+      --ink: #2b2420;
+      --muted: #5d5249;
+      --pill: #3b3529;
+      --pill-accent: #df9ea6;
+      --shadow: 0 20px 46px rgba(40, 33, 28, 0.18);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
-      min-height: 100%;
+      min-height: 100dvh;
       background:
-        radial-gradient(circle at 18% 15%, rgba(255, 250, 242, 0.85), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(215, 199, 178, 0.55), transparent 50%),
+        radial-gradient(circle at 16% 14%, rgba(247, 236, 218, 0.52), transparent 45%),
+        radial-gradient(circle at 85% 84%, rgba(173, 149, 122, 0.58), transparent 52%),
         var(--bg);
       color: var(--ink);
       font-family: 'Patrick Hand', 'Caveat', cursive;
       overflow-x: hidden;
     }
 
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
     .page {
-      min-height: 100vh;
+      min-height: 100dvh;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 40px 20px 144px;
-      position: relative;
+      padding: 28px 18px calc(134px + env(safe-area-inset-bottom));
+      gap: 18px;
     }
 
-    /* Stage Amplop */
-    .envelope-stage {
-      width: min(540px, 92vw);
+    .stage-panel {
+      display: none;
+      width: min(820px, 94vw);
+      animation: panelIn 0.36s cubic-bezier(0.22, 1.15, 0.36, 1);
+    }
+
+    .stage-panel.active { display: block; }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 1. Puzzle */
+    .puzzle-card {
+      width: min(440px, 100%);
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid rgba(43, 36, 32, 0.16);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2.15rem, 5.4vw, 2.85rem);
+      margin: 0;
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    .card-sub {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .puzzle-grid {
+      width: min(304px, 80vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: #c6b299;
+      border-radius: 14px;
+    }
+
+    .puzzle-tile {
+      border: 1px solid rgba(43, 36, 32, 0.24);
+      border-radius: 10px;
+      background-color: #1c1a18;
+      background-size: 300% 300%;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .puzzle-tile.selected {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 3px var(--pill-accent);
+    }
+
+    /* 2. Lilin */
+    .candle-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+    }
+
+    .candle-wrap {
+      position: relative;
+      z-index: 5;
+      width: min(430px, 94vw);
+      padding: 10px 12px;
+      border-radius: 22px;
+      background: rgba(239, 228, 211, 0.65);
+      border: 1px dashed rgba(43, 36, 32, 0.25);
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s ease;
     }
 
-    .stage-label {
-      font-family: 'Caveat', cursive;
-      font-size: clamp(1.85rem, 4vw, 2.5rem);
-      color: var(--ink);
-      letter-spacing: 0.02em;
-      text-align: center;
-      margin: 0;
-    }
+    .candle-wrap:active { transform: scale(0.97); }
 
-    .envelope-wrap {
-      position: relative;
-      width: min(440px, 86vw);
-      aspect-ratio: 4 / 3;
-      display: grid;
-      place-items: center;
-      filter: drop-shadow(0 18px 28px rgba(44, 40, 37, 0.16));
-    }
-
-    .envelope-wrap img {
+    .candle-svg {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+      height: auto;
+      display: block;
+      overflow: visible;
       pointer-events: none;
     }
 
-    .tap-badge {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
+    .stick-candle-left {
+      transform-origin: 105px 215px;
+      animation: bodyDanceA 1.6s ease-in-out infinite;
+    }
+
+    .stick-candle-mid {
+      transform-origin: 210px 215px;
+      animation: bodyDanceB 1.45s ease-in-out infinite;
+    }
+
+    .stick-candle-right {
+      transform-origin: 315px 215px;
+      animation: bodyDanceC 1.7s ease-in-out infinite;
+    }
+
+    @keyframes bodyDanceA {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50% { transform: rotate(4deg) translateY(-5px); }
+    }
+
+    @keyframes bodyDanceB {
+      0%, 100% { transform: rotate(3.5deg) translateY(-4px); }
+      50% { transform: rotate(-3.5deg) translateY(2px); }
+    }
+
+    @keyframes bodyDanceC {
+      0%, 100% { transform: rotate(-3deg) translateY(1px); }
+      50% { transform: rotate(4.5deg) translateY(-5px); }
+    }
+
+    .flame-group {
+      transform-origin: center bottom;
+      animation: flameWiggle 0.36s ease-in-out infinite alternate;
+    }
+
+    @keyframes flameWiggle {
+      0% { transform: rotate(-8deg) scale(0.95, 1.05); }
+      100% { transform: rotate(8deg) scale(1.06, 0.94); }
+    }
+
+    .arm-idle { display: inline; }
+    .arm-yeay { display: none; }
+    .eyes-open { display: inline; }
+    .eyes-happy { display: none; }
+    .smoke-group { opacity: 0; }
+
+    .candle-wrap.blown .flame-group,
+    .candle-wrap.blown .eyes-open,
+    .candle-wrap.blown .arm-idle { display: none; }
+
+    .candle-wrap.blown .eyes-happy,
+    .candle-wrap.blown .arm-yeay { display: inline; }
+
+    .candle-wrap.blown .smoke-group {
+      animation: smokeFloat 1.8s ease-out infinite;
+    }
+
+    @keyframes smokeFloat {
+      0% { opacity: 0.65; transform: translateY(6px) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.35); }
+    }
+
+    .blow-label {
       font-family: 'Caveat', cursive;
-      font-size: clamp(2.6rem, 7vw, 4rem);
-      font-weight: 700;
-      color: #26211d;
-      text-shadow: 0 2px 14px rgba(255, 250, 244, 0.95);
-      opacity: 0;
-      transform: scale(0.9);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
+      font-size: clamp(1.65rem, 4.2vw, 2.1rem);
+      color: var(--ink);
+      margin: 0;
+      text-align: center;
     }
 
-    .envelope-stage.is-ready-to-open .tap-badge {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Jiggly diperhalus: napas tipis saja */
-    .jiggly {
-      animation: jellySoft 5.5s ease-in-out infinite;
-    }
-
-    .jiggly-hit {
-      animation: jellyTap 0.42s cubic-bezier(0.22, 1.22, 0.36, 1);
-    }
-
-    @keyframes jellySoft {
-      0%, 100% { transform: scale(1, 1) rotate(0deg); }
-      50% { transform: scale(1.012, 0.99) rotate(0.35deg); }
-    }
-
-    @keyframes jellyTap {
-      0% { transform: scale(1, 1); }
-      40% { transform: scale(1.045, 0.96) rotate(-0.8deg); }
-      100% { transform: scale(1, 1) rotate(0deg); }
-    }
-
-    /* Surat Utama */
+    /* 3. Love Letter */
     .letter-shell {
-      display: none;
-      width: min(820px, 94vw);
-      background-color: #f6efe3;
+      width: 100%;
+      background-color: var(--surface);
       background-size: cover;
       background-position: center;
       border-radius: 18px;
-      padding: clamp(28px, 5vw, 60px) clamp(24px, 6vw, 72px);
+      padding: clamp(26px, 5vw, 56px) clamp(22px, 6vw, 68px);
       box-shadow: var(--shadow);
-      border: 1px solid rgba(44, 40, 37, 0.08);
-      position: relative;
+      border: 1px solid rgba(43, 36, 32, 0.14);
       cursor: pointer;
-      animation: letterPop 0.45s cubic-bezier(0.2, 1.15, 0.3, 1);
-    }
-
-    .letter-shell.active { display: block; }
-
-    @keyframes letterPop {
-      from { opacity: 0; transform: translateY(18px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .letter-header {
@@ -147,226 +242,188 @@
       align-items: center;
       justify-content: space-between;
       gap: 18px;
-      margin-bottom: 26px;
-      border-bottom: 1px dashed rgba(44, 40, 37, 0.18);
+      margin-bottom: 24px;
+      border-bottom: 1px dashed rgba(43, 36, 32, 0.22);
       padding-bottom: 16px;
     }
 
     .letter-title {
       font-family: 'Caveat', cursive;
-      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
-      font-weight: 700;
+      font-size: clamp(2.15rem, 4.8vw, 3.25rem);
       margin: 0;
-      line-height: 1.05;
     }
 
     .cat-birthday {
-      width: clamp(86px, 15vw, 132px);
+      width: clamp(136px, 25vw, 206px);
       height: auto;
       object-fit: contain;
-      flex-shrink: 0;
       mix-blend-mode: multiply;
+      flex-shrink: 0;
     }
 
     .letter-body {
-      font-size: clamp(1.28rem, 2.2vw, 1.62rem);
-      line-height: 1.72;
+      font-size: clamp(1.28rem, 2.2vw, 1.6rem);
+      line-height: 1.74;
       white-space: pre-line;
-      color: var(--ink);
-      min-height: 240px;
+      min-height: 220px;
     }
 
-    /* Kucing penutup surat: tersembunyi sampai ngetik selesai */
     .letter-footer {
-      margin-top: 28px;
+      margin-top: 26px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
+      justify-content: center;
       opacity: 0;
-      transform: translateY(10px) scale(0.95);
-      pointer-events: none;
-      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1);
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
 
     .letter-footer.revealed {
       opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
+      transform: translateY(0);
     }
 
     .cat-love {
-      width: clamp(96px, 16vw, 140px);
+      width: clamp(150px, 28vw, 224px);
       height: auto;
       mix-blend-mode: multiply;
     }
 
-    .letter-hint {
-      font-size: 1.05rem;
-      color: var(--muted);
-    }
-
-    /* Trigger kucing setelah surat ditutup */
-    .hello-cat-box {
-      display: none;
-      margin-top: 26px;
+    /* 4. Buket */
+    .bouquet-stage {
+      width: min(560px, 100%);
+      margin: 0 auto;
+      display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-      position: relative;
-    }
-
-    .hello-cat-box.visible { display: flex; }
-
-    .peek-pill {
-      font-size: 1.05rem;
-      color: var(--ink);
-      background: #fbf7f0;
-      padding: 5px 15px;
-      border-radius: 999px;
-      border: 1px dashed rgba(44, 40, 37, 0.25);
-      box-shadow: 0 6px 16px rgba(44, 40, 37, 0.08);
-      transition: transform 0.25s ease;
-    }
-
-    .hello-cat-box:hover .peek-pill {
-      transform: translateY(-2px);
-    }
-
-    .hello-cat-box img {
-      width: clamp(110px, 18vw, 150px);
-      mix-blend-mode: multiply;
-      animation: catPeek 3.4s ease-in-out infinite;
-    }
-
-    @keyframes catPeek {
-      0%, 100% { transform: rotate(-1.5deg) translateY(0); }
-      50% { transform: rotate(2deg) translateY(-3px); }
-    }
-
-    /* Ending epilog hangat setelah sticky note dibaca */
-    .ending-card {
-      display: none;
-      margin-top: 28px;
-      width: min(560px, 92vw);
-      background: rgba(251, 247, 240, 0.9);
-      border: 1px solid rgba(44, 40, 37, 0.12);
-      border-radius: 16px;
-      padding: 22px 26px;
+      gap: 18px;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(44, 40, 37, 0.08);
     }
 
-    .ending-card.visible { display: block; }
+    .bouquet-card-img {
+      width: min(300px, 80vw);
+      height: auto;
+      display: block;
+      border-radius: 18px;
+      box-shadow: 0 18px 36px rgba(24, 20, 18, 0.28);
+      border: 3px solid var(--surface);
+    }
+
+    .bouquet-note {
+      margin: 0;
+      font-size: clamp(1.24rem, 2.2vw, 1.52rem);
+      line-height: 1.74;
+      white-space: pre-line;
+      color: var(--ink);
+    }
+
+    .shy-cat-bouquet {
+      width: clamp(160px, 32vw, 220px);
+      height: auto;
+      mix-blend-mode: multiply;
+      margin-top: 4px;
+    }
+
+    /* 5. Penutup */
+    .ending-stage {
+      width: min(470px, 92vw);
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid rgba(43, 36, 32, 0.16);
+      border-radius: 20px;
+      padding: 30px 24px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .ending-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
     .ending-quote {
       font-family: 'Caveat', cursive;
-      font-size: 1.65rem;
-      margin: 0 0 6px;
+      font-size: clamp(1.85rem, 4.2vw, 2.35rem);
+      margin: 0;
     }
 
     .ending-sub {
       font-size: 1.12rem;
       color: var(--muted);
-      margin: 0 0 14px;
+      margin: 0;
     }
 
-    .ending-actions {
+    .hello-cat-wave {
+      width: clamp(118px, 24vw, 146px);
+      height: auto;
+      mix-blend-mode: multiply;
+      transform-origin: bottom center;
+      animation: catWave 2.1s ease-in-out infinite;
+    }
+
+    @keyframes catWave {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50% { transform: rotate(5deg) translateY(-4px); }
+    }
+
+    /* Navigasi */
+    .nav-row {
+      width: min(470px, 92vw);
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      justify-content: center;
       flex-wrap: wrap;
     }
 
     .ghost-btn {
       font-family: 'Patrick Hand', cursive;
-      font-size: 1.05rem;
-      padding: 6px 16px;
+      font-size: 1.06rem;
+      padding: 8px 18px;
       border-radius: 999px;
-      border: 1px solid rgba(44, 40, 37, 0.22);
-      background: #f6efe3;
+      border: 1px solid rgba(43, 36, 32, 0.26);
+      background: var(--surface);
       color: var(--ink);
       cursor: pointer;
     }
 
-    .ghost-btn:hover { background: #ebe1d1; }
+    .ghost-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    /* Modal Sticky Note */
-    .note-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(36, 31, 27, 0.52);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 18px 136px;
-      z-index: 40;
-      overflow-y: auto;
-    }
-
-    .note-backdrop.open { display: flex; }
-
-    .sticky-card {
-      position: relative;
-      width: min(620px, 94vw);
-      max-height: calc(100vh - 170px);
-      overflow-y: auto;
-      background-color: #fbf8f2;
-      background-size: cover;
-      background-position: center;
-      border-radius: 14px;
-      padding: clamp(26px, 5vw, 48px) clamp(24px, 5vw, 52px);
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(44, 40, 37, 0.12);
-    }
-
-    .note-close {
-      position: sticky;
-      top: 0;
-      float: right;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(44, 40, 37, 0.2);
-      background: #f6efe3;
-      color: var(--ink);
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-
-    .sticky-title {
+    .next-btn {
       font-family: 'Caveat', cursive;
-      font-size: clamp(1.9rem, 4vw, 2.6rem);
-      margin: 0 0 16px;
+      font-size: 1.48rem;
+      font-weight: 700;
+      padding: 8px 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pill);
+      color: #f6efe4;
+      cursor: pointer;
     }
 
-    .sticky-body {
-      font-size: clamp(1.22rem, 2.1vw, 1.5rem);
-      line-height: 1.68;
-      white-space: pre-line;
-    }
-
-    .shy-cat {
-      display: block;
-      margin: 18px 0 0 auto;
-      width: clamp(92px, 15vw, 130px);
-      mix-blend-mode: multiply;
-    }
-
-    /* Music Pill Bar */
+    /* Music Bar */
     .music-bar {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 50;
       width: min(520px, 92vw);
-      height: 68px;
+      height: 66px;
       background: var(--pill);
-      color: #f7f2ea;
+      color: #f6efe4;
       border-radius: 999px;
       padding: 10px 18px 10px 12px;
       display: flex;
@@ -376,82 +433,194 @@
     }
 
     .play-btn {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: none;
       background: var(--pill-accent);
       color: #241f1c;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .track-meta { flex: 1; min-width: 0; }
     .track-title { font-family: 'Caveat', cursive; font-size: 1.35rem; line-height: 1.05; }
-    .track-artist { font-size: 0.92rem; opacity: 0.8; }
-
-    .eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-    .eq i { display: block; width: 3px; height: 5px; background: var(--pill-accent); border-radius: 2px; }
-    .music-bar.playing .eq i { animation: eqBounce 0.7s ease-in-out infinite; }
-    .music-bar.playing .eq i:nth-child(2) { animation-delay: 0.15s; }
-    .music-bar.playing .eq i:nth-child(3) { animation-delay: 0.3s; }
-    .music-bar.playing .eq i:nth-child(4) { animation-delay: 0.45s; }
-
-    @keyframes eqBounce {
-      0%, 100% { height: 5px; }
-      50% { height: 18px; }
-    }
-
-    .vol-wrap input[type="range"] { width: 78px; accent-color: var(--pill-accent); cursor: pointer; }
+    .track-artist { font-size: 0.9rem; opacity: 0.82; }
+    .vol-wrap input[type="range"] { width: 74px; accent-color: var(--pill-accent); }
   </style>
 </head>
 <body>
-  <main class="page" id="page">
-    <section class="envelope-stage" id="envelopeStage" aria-label="Amplop hadiah">
-      <p class="stage-label" id="stageLabel">i have something for you</p>
-      <div class="envelope-wrap jiggly" id="envelopeWrap">
-        <img id="envelopeImg" alt="Amplop" />
-        <div class="tap-badge" id="tapBadge">tap</div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="page">
+    <!-- 1. Puzzle -->
+    <section class="stage-panel active" id="step0">
+      <div class="puzzle-card">
+        <h1 class="card-title">A little puzzle</h1>
+        <p class="card-sub" id="gameStatus">Tap 2 kotak untuk menukar posisinya.</p>
+        <div class="puzzle-grid" id="puzzleGrid" aria-label="Puzzle 3x3"></div>
+        <div class="nav-row" style="width: 100%; justify-content: center;">
+          <button class="ghost-btn" id="shuffleBtn" type="button">Acak lagi</button>
+          <button class="ghost-btn" id="skipPuzzleBtn" type="button">Lewati</button>
+        </div>
       </div>
     </section>
 
-    <article class="letter-shell" id="letterShell" aria-label="Surat ulang tahun">
-      <header class="letter-header">
-        <h1 class="letter-title">happy bibirthday cat</h1>
-        <img class="cat-birthday" id="catBirthdayImg" alt="Kucing ulang tahun" />
-      </header>
-      <div class="letter-body" id="letterBody"></div>
-      <footer class="letter-footer" id="letterFooter">
-        <img class="cat-love" id="catLoveImg" alt="Stiker kucing cinta" />
-        <span class="letter-hint">Klik surat untuk melipat kembali</span>
-      </footer>
-    </article>
+    <!-- 2. Lilin -->
+    <section class="stage-panel" id="step1">
+      <div class="candle-panel">
+        <h2 class="card-title">is your day!!</h2>
+        <div class="candle-wrap" id="candleWrap" role="button" tabindex="0" aria-label="Tiup lilin">
+          <svg class="candle-svg" viewBox="0 0 420 265" aria-hidden="true">
+            <!-- Lilin 1 -->
+            <g class="stick-candle-left">
+              <g class="smoke-group">
+                <circle cx="105" cy="52" r="7" fill="#8b8278" />
+                <circle cx="113" cy="36" r="5" fill="#9c9389" />
+              </g>
+              <g class="flame-group">
+                <path d="M105 38 C115 54 119 64 119 73 C119 82 113 88 105 88 C97 88 91 82 91 73 C91 64 95 54 105 38 Z" fill="#f3a92b" stroke="#2b2420" stroke-width="3" />
+              </g>
+              <line x1="105" y1="88" x2="105" y2="103" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+              <rect x="77" y="103" width="56" height="86" rx="14" fill="#fbf7f0" stroke="#2b2420" stroke-width="3.5" />
+              <g class="eyes-open">
+                <circle cx="94" cy="136" r="4" fill="#2b2420" />
+                <circle cx="116" cy="136" r="4" fill="#2b2420" />
+                <path d="M99 148 Q105 154 111 148" fill="none" stroke="#2b2420" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+              <g class="eyes-happy">
+                <path d="M89 136 Q94 130 99 136" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+                <path d="M111 136 Q116 130 121 136" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+                <path d="M97 148 Q105 157 113 148" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+              </g>
+              <g class="arm-idle">
+                <path d="M77 144 L54 156 L62 172" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M133 144 L156 156 L148 172" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g class="arm-yeay">
+                <path d="M77 134 L50 104 L42 92" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M133 134 L160 104 L168 92" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <path d="M93 189 L86 226 L75 232" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M117 189 L124 226 L135 232" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
 
-    <div class="hello-cat-box" id="helloCatBox" role="button" tabindex="0">
-      <img id="helloCatImg" alt="Kucing menyapa" />
-      <span class="peek-pill" id="peekPill">psst… ada catatan selipan ↗</span>
+            <!-- Lilin 2 (tengah) -->
+            <g class="stick-candle-mid">
+              <g class="smoke-group">
+                <circle cx="210" cy="40" r="8" fill="#8b8278" />
+                <circle cx="201" cy="24" r="5" fill="#9c9389" />
+              </g>
+              <g class="flame-group">
+                <path d="M210 26 C222 44 226 56 226 67 C226 78 219 85 210 85 C201 85 194 78 194 67 C194 56 198 44 210 26 Z" fill="#f3a92b" stroke="#2b2420" stroke-width="3.2" />
+              </g>
+              <line x1="210" y1="85" x2="210" y2="101" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" />
+              <rect x="179" y="101" width="62" height="94" rx="15" fill="#fbf7f0" stroke="#2b2420" stroke-width="3.6" />
+              <g class="eyes-open">
+                <circle cx="198" cy="137" r="4.3" fill="#2b2420" />
+                <circle cx="222" cy="137" r="4.3" fill="#2b2420" />
+                <path d="M203 150 Q210 158 217 150" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+              </g>
+              <g class="eyes-happy">
+                <path d="M192 137 Q198 130 204 137" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M216 137 Q222 130 228 137" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M201 150 Q210 161 219 150" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+              <g class="arm-idle">
+                <path d="M179 146 L154 134 L148 148" fill="none" stroke="#2b2420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M241 146 L266 134 L272 148" fill="none" stroke="#2b2420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g class="arm-yeay">
+                <path d="M179 135 L150 96 L142 82" fill="none" stroke="#2b2420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M241 135 L270 96 L278 82" fill="none" stroke="#2b2420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <path d="M197 195 L190 232 L178 238" fill="none" stroke="#2b2420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M223 195 L230 232 L242 238" fill="none" stroke="#2b2420" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Lilin 3 -->
+            <g class="stick-candle-right">
+              <g class="smoke-group">
+                <circle cx="315" cy="52" r="7" fill="#8b8278" />
+                <circle cx="307" cy="36" r="5" fill="#9c9389" />
+              </g>
+              <g class="flame-group">
+                <path d="M315 38 C325 54 329 64 329 73 C329 82 323 88 315 88 C307 88 301 82 301 73 C301 64 305 54 315 38 Z" fill="#f3a92b" stroke="#2b2420" stroke-width="3" />
+              </g>
+              <line x1="315" y1="88" x2="315" y2="103" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+              <rect x="287" y="103" width="56" height="86" rx="14" fill="#fbf7f0" stroke="#2b2420" stroke-width="3.5" />
+              <g class="eyes-open">
+                <circle cx="304" cy="136" r="4" fill="#2b2420" />
+                <circle cx="326" cy="136" r="4" fill="#2b2420" />
+                <path d="M309 148 Q315 154 321 148" fill="none" stroke="#2b2420" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+              <g class="eyes-happy">
+                <path d="M299 136 Q304 130 309 136" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+                <path d="M321 136 Q326 130 331 136" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+                <path d="M307 148 Q315 157 323 148" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" />
+              </g>
+              <g class="arm-idle">
+                <path d="M287 144 L264 156 L272 172" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M343 144 L366 156 L358 172" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g class="arm-yeay">
+                <path d="M287 134 L260 104 L252 92" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M343 134 L370 104 L378 92" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <path d="M303 189 L296 226 L285 232" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M327 189 L334 226 L345 232" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </svg>
+        </div>
+        <p class="blow-label" id="blowLabel">tiup lilinnya</p>
+      </div>
+    </section>
+
+    <!-- 3. Love Letter -->
+    <section class="stage-panel" id="step2">
+      <article class="letter-shell" id="letterShell">
+        <header class="letter-header">
+          <h1 class="letter-title">happy bibirthday cat</h1>
+          <img class="cat-birthday" src="./assets/catBday.png" alt="Kucing ulang tahun" />
+        </header>
+        <div class="letter-body" id="letterBody"></div>
+        <footer class="letter-footer" id="letterFooter">
+          <img class="cat-love" src="./assets/cat-love.png" alt="Stiker kucing cinta" />
+        </footer>
+      </article>
+    </section>
+
+    <!-- 4. Buket -->
+    <section class="stage-panel" id="step3">
+      <div class="bouquet-stage">
+        <h2 class="card-title">this is for you</h2>
+        <img class="bouquet-card-img" src="./assets/bouquet.jpg" alt="Buket bunga" />
+        <p class="bouquet-note" id="bouquetNote"></p>
+        <img class="shy-cat-bouquet" src="./assets/shy-cat.png" alt="Kucing malu" />
+      </div>
+    </section>
+
+    <!-- 5. Penutup -->
+    <section class="stage-panel" id="step4">
+      <div class="ending-stage">
+        <div class="ending-copy">
+          <p class="ending-quote">“Semoga tahun ini lebih lembut ke kamu, Ian.”</p>
+          <p class="ending-sub">Nggak perlu dibalas—cukup simpan doa baiknya. Dari bebek yang tetap mendoakan dari jauh.</p>
+        </div>
+        <img class="hello-cat-wave" src="./assets/hello-cat.png" alt="Kucing melambai" />
+      </div>
+    </section>
+
+    <!-- Navigasi -->
+    <div class="nav-row">
+      <div class="nav-left">
+        <button class="ghost-btn" id="prevBtn" type="button" disabled>← Kembali</button>
+        <button class="ghost-btn" id="replayBtn" type="button" style="display:none;">Kembali ke awal</button>
+      </div>
+      <button class="next-btn" id="nextBtn" type="button">Next →</button>
     </div>
-
-    <section class="ending-card" id="endingCard" aria-label="Penutup">
-      <p class="ending-quote">“Semoga tahun ini lebih lembut ke kamu, Ian.”</p>
-      <p class="ending-sub">Nggak perlu dibalas—cukup simpan doa baiknya. Dari bebek yang tetap mendoakan dari jauh.</p>
-      <div class="ending-actions">
-        <button class="ghost-btn" id="reopenNoteBtn" type="button">Buka catatan lagi</button>
-        <button class="ghost-btn" id="replayBtn" type="button">Ulang dari amplop</button>
-      </div>
-    </section>
   </main>
-
-  <div class="note-backdrop" id="noteBackdrop" role="dialog" aria-modal="true">
-    <div class="sticky-card" id="stickyCard">
-      <button class="note-close" id="noteClose" aria-label="Tutup">×</button>
-      <h2 class="sticky-title">A little notes, just for you</h2>
-      <div class="sticky-body" id="stickyBody"></div>
-      <img class="shy-cat" id="shyCatImg" alt="Kucing malu" />
-    </div>
-  </div>
 
   <aside class="music-bar" id="musicBar">
     <button class="play-btn" id="playBtn" aria-label="Putar atau jeda">▶</button>
@@ -459,13 +628,12 @@
       <div class="track-title">Nothing</div>
       <div class="track-artist">Bruno Major</div>
     </div>
-    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="vol-wrap">
       <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.38" aria-label="Volume" />
     </div>
   </aside>
 
-  <audio id="bgAudio" loop preload="metadata"></audio>
+  <audio id="bgAudio" src="./assets/nothing.mp3" loop preload="metadata"></audio>
 
   <script>
     const LETTER_TEXT = `Selamat ulang tahun, Ian.
@@ -480,7 +648,7 @@ Jaga diri baik-baik, ya. Pola makannya di jaga, jangan terlalu sering stres ga b
 
 Semoga tahun ini memperlakukan kamu dengan baik. Bahagia selalu, Ian.`;
 
-    const STICKY_TEXT = `Ian, please be happy, okay? Jangan terlalu keras sama diri sendiri. Life is already complicated, so please give yourself a little break sometimes.
+    const NOTES_TEXT = `Ian, please be happy, okay? Jangan terlalu keras sama diri sendiri. Life is already complicated, so please give yourself a little break sometimes.
 
 Semoga hal-hal baik selalu nemuin jalan ke kamu. I hope you get everything you've been working for, semua doa yang belum sempat kamu ceritakan, dan kebahagiaan yang mungkin selama ini kamu cari.
 
@@ -490,106 +658,104 @@ One more thing, I'm genuinely glad I got to know you. No matter how things turn 
 
 Stay healthy, always be grateful, and keep being you.
 
-You deserve good things, Ian. Always. ♡`;
+You deserve good things, Ian. Always♡`;
 
-    const ASSET_CANDIDATES = {
-      closed: ['./assets/masih-di-tutup.png'],
-      open: ['./assets/letter-in-envelope.png'],
-      out: ['./assets/kertasnya-udah-di-luar.png'],
-      paper: ['./assets/kertas.png'],
-      catBday: ['./assets/catBday.png', './assets/Cat-Birthday.png', './assets/cat-birthday.png'],
-      catLove: ['./assets/cat-love.png'],
-      helloCat: ['./assets/hello-cat.png'],
-      sticky: ['./assets/sticky-note.png'],
-      shyCat: ['./assets/shy-cat.png'],
-      audio: ['./assets/nothing.mp3']
-    };
+    // Konfeti
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRaf = null;
 
-    const page = document.getElementById('page');
-    const envelopeStage = document.getElementById('envelopeStage');
-    const stageLabel = document.getElementById('stageLabel');
-    const envelopeWrap = document.getElementById('envelopeWrap');
-    const envelopeImg = document.getElementById('envelopeImg');
-    const letterShell = document.getElementById('letterShell');
-    const letterBody = document.getElementById('letterBody');
-    const letterFooter = document.getElementById('letterFooter');
-    const catBirthdayImg = document.getElementById('catBirthdayImg');
-    const catLoveImg = document.getElementById('catLoveImg');
-    const helloCatBox = document.getElementById('helloCatBox');
-    const helloCatImg = document.getElementById('helloCatImg');
-    const peekPill = document.getElementById('peekPill');
-    const endingCard = document.getElementById('endingCard');
-    const noteBackdrop = document.getElementById('noteBackdrop');
-    const stickyCard = document.getElementById('stickyCard');
-    const stickyBody = document.getElementById('stickyBody');
-    const shyCatImg = document.getElementById('shyCatImg');
-    const noteClose = document.getElementById('noteClose');
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-    let state = 0;
-    let typingTimer = null;
-    let isTyping = false;
-
-    const resolved = {};
-    function applyResolvedAsset(key, url) {
-      resolved[key] = url;
-      if (key === 'paper') {
-        letterShell.style.backgroundImage = `linear-gradient(rgba(246,239,227,0.82), rgba(246,239,227,0.86)), url("${url}")`;
-      } else if (key === 'sticky') {
-        stickyCard.style.backgroundImage = `linear-gradient(rgba(251,248,242,0.86), rgba(251,248,242,0.9)), url("${url}")`;
-      } else if (key === 'catBday') {
-        catBirthdayImg.src = url;
-      } else if (key === 'catLove') {
-        catLoveImg.src = url;
-      } else if (key === 'helloCat') {
-        helloCatImg.src = url;
-      } else if (key === 'shyCat') {
-        shyCatImg.src = url;
-      } else if (key === 'closed' && state === 0) {
-        envelopeImg.src = url;
-      } else if (key === 'open' && state === 1) {
-        envelopeImg.src = url;
-      } else if (key === 'out' && state === 2) {
-        envelopeImg.src = url;
+    function launchConfetti(count = 105) {
+      const colors = ['#df9ea6', '#d69f66', '#6b5b4d', '#c6b095', '#fbf7f0'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: -18 - Math.random() * 140,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 2.8,
+          vy: 2.3 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.16,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
       }
+      if (!confettiRaf) tickConfetti();
     }
 
-    Object.keys(ASSET_CANDIDATES).forEach((key) => {
-      if (key === 'audio') return;
-      const list = ASSET_CANDIDATES[key];
-      let idx = 0;
-      const probe = new Image();
-      probe.onload = () => applyResolvedAsset(key, list[idx]);
-      probe.onerror = () => {
-        idx++;
-        if (idx < list.length) probe.src = list[idx];
-      };
-      probe.src = list[0];
+    function tickConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y > canvas.height - 60) p.life -= 0.03;
+        ctx.save();
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      confettiPieces = confettiPieces.filter((p) => p.y < canvas.height + 30 && p.life > 0);
+      if (confettiPieces.length) confettiRaf = requestAnimationFrame(tickConfetti);
+      else confettiRaf = null;
+    }
+
+    // Kertas texture opsional
+    const letterShell = document.getElementById('letterShell');
+    const paperProbe = new Image();
+    paperProbe.onload = () => {
+      letterShell.style.backgroundImage = `linear-gradient(rgba(239,228,211,0.86), rgba(239,228,211,0.92)), url("./assets/kertas.png")`;
+    };
+    paperProbe.src = './assets/kertas.png';
+
+    // Audio (mulai setelah puzzle selesai / dilewati ke lilin)
+    const bgAudio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playBtn');
+    const volSlider = document.getElementById('volSlider');
+    bgAudio.volume = parseFloat(volSlider.value || '0.38');
+
+    async function startMusic() {
+      if (!bgAudio.paused) return;
+      try {
+        await bgAudio.play();
+        playBtn.textContent = '❚❚';
+      } catch (_) {}
+    }
+
+    playBtn.addEventListener('click', async () => {
+      if (bgAudio.paused) await startMusic();
+      else { bgAudio.pause(); playBtn.textContent = '▶'; }
     });
 
-    function triggerJelly() {
-      envelopeWrap.classList.remove('jiggly-hit');
-      void envelopeWrap.offsetWidth;
-      envelopeWrap.classList.add('jiggly-hit');
-    }
+    volSlider.addEventListener('input', () => {
+      bgAudio.volume = parseFloat(volSlider.value);
+    });
 
-    function renderEnvelopeState() {
-      envelopeStage.style.display = state === 3 ? 'none' : 'flex';
-      envelopeStage.classList.toggle('is-ready-to-open', state === 2);
-      if (state === 0) {
-        stageLabel.textContent = 'i have something for you';
-        envelopeImg.src = resolved.closed || ASSET_CANDIDATES.closed[0];
-      } else if (state === 1) {
-        stageLabel.textContent = '';
-        envelopeImg.src = resolved.open || ASSET_CANDIDATES.open[0];
-      } else if (state === 2) {
-        stageLabel.textContent = '';
-        envelopeImg.src = resolved.out || ASSET_CANDIDATES.out[0];
-      }
-    }
+    // Navigasi
+    const panels = [...document.querySelectorAll('.stage-panel')];
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    let currentStep = 0;
 
-    function revealFooter() {
-      letterFooter.classList.add('revealed');
-    }
+    // Typing surat
+    const letterBody = document.getElementById('letterBody');
+    const letterFooter = document.getElementById('letterFooter');
+    let typingTimer = null;
+    let isTyping = false;
+    let letterDone = false;
 
     function startTyping(text) {
       clearInterval(typingTimer);
@@ -603,137 +769,123 @@ You deserve good things, Ian. Always. ♡`;
         if (i >= text.length) {
           clearInterval(typingTimer);
           isTyping = false;
-          revealFooter();
+          letterDone = true;
+          letterFooter.classList.add('revealed');
         }
-      }, 22);
+      }, 18);
     }
-
-    function openLetter() {
-      state = 3;
-      endingCard.classList.remove('visible');
-      renderEnvelopeState();
-      letterShell.classList.add('active');
-      startTyping(LETTER_TEXT);
-    }
-
-    envelopeStage.addEventListener('click', (e) => {
-      e.stopPropagation();
-      startAudioOnce();
-      triggerJelly();
-      if (state === 0) { state = 1; renderEnvelopeState(); }
-      else if (state === 1) { state = 2; renderEnvelopeState(); }
-      else if (state === 2) { openLetter(); }
-    });
-
-    page.addEventListener('click', () => {
-      startAudioOnce();
-      if (state !== 3) triggerJelly();
-    });
 
     letterShell.addEventListener('click', () => {
       if (isTyping) {
         clearInterval(typingTimer);
         letterBody.textContent = LETTER_TEXT;
         isTyping = false;
-        revealFooter();
-        return;
+        letterDone = true;
+        letterFooter.classList.add('revealed');
       }
-      letterShell.classList.remove('active');
-      state = 1;
-      renderEnvelopeState();
-      helloCatBox.classList.add('visible');
     });
 
-    function openStickyNote() {
-      startAudioOnce();
-      stickyBody.textContent = STICKY_TEXT;
-      noteBackdrop.classList.add('open');
-    }
+    document.getElementById('bouquetNote').textContent = NOTES_TEXT;
 
-    helloCatBox.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openStickyNote();
-    });
+    function goToStep(idx) {
+      currentStep = Math.max(0, Math.min(panels.length - 1, idx));
+      panels.forEach((p, i) => p.classList.toggle('active', i === currentStep));
+      prevBtn.disabled = currentStep === 0;
+      const isLast = currentStep === panels.length - 1;
+      nextBtn.style.display = isLast ? 'none' : 'inline-block';
+      replayBtn.style.display = isLast ? 'inline-block' : 'none';
 
-    function closeStickyNote() {
-      noteBackdrop.classList.remove('open');
-      peekPill.textContent = 'baca penutupnya di bawah ↓';
-      endingCard.classList.add('visible');
-    }
-
-    noteClose.addEventListener('click', closeStickyNote);
-    noteBackdrop.addEventListener('click', (e) => {
-      if (e.target === noteBackdrop) closeStickyNote();
-    });
-
-    document.getElementById('reopenNoteBtn').addEventListener('click', openStickyNote);
-    document.getElementById('replayBtn').addEventListener('click', () => {
-      endingCard.classList.remove('visible');
-      helloCatBox.classList.remove('visible');
-      letterShell.classList.remove('active');
-      peekPill.textContent = 'psst… ada catatan selipan ↗';
-      state = 0;
-      renderEnvelopeState();
-    });
-
-    // Audio
-    const bgAudio = document.getElementById('bgAudio');
-    const playBtn = document.getElementById('playBtn');
-    const musicBar = document.getElementById('musicBar');
-    const volSlider = document.getElementById('volSlider');
-    let audioStarted = false;
-
-    bgAudio.src = ASSET_CANDIDATES.audio[0];
-    bgAudio.volume = parseFloat(volSlider.value || '0.38');
-
-    function fadeVolumeTo(target, duration = 900) {
-      const startVol = bgAudio.volume;
-      const startTime = performance.now();
-      function step(now) {
-        const p = Math.min((now - startTime) / duration, 1);
-        bgAudio.volume = startVol + (target - startVol) * p;
-        if (p < 1) requestAnimationFrame(step);
+      if (currentStep === 1) {
+        startMusic();
+        launchConfetti(115);
       }
-      requestAnimationFrame(step);
+      if (currentStep === 2 && !letterDone) startTyping(LETTER_TEXT);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function startAudioOnce() {
-      if (audioStarted) return;
-      audioStarted = true;
-      bgAudio.volume = Math.min(parseFloat(volSlider.value || '0.38'), 0.08);
-      bgAudio.play().then(() => {
-        musicBar.classList.add('playing');
-        playBtn.textContent = '❚❚';
-        fadeVolumeTo(parseFloat(volSlider.value || '0.38'));
-      }).catch(() => {
-        audioStarted = false;
+    nextBtn.addEventListener('click', () => goToStep(currentStep + 1));
+    prevBtn.addEventListener('click', () => goToStep(currentStep - 1));
+
+    // Puzzle 3x3 (tanpa auto-play musik di tahap ini)
+    const puzzleGrid = document.getElementById('puzzleGrid');
+    const gameStatus = document.getElementById('gameStatus');
+    let tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    let selectedIndex = null;
+
+    function shuffleTiles() {
+      tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      for (let i = tiles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+      }
+      if (tiles.every((v, idx) => v === idx)) [tiles[0], tiles[1]] = [tiles[1], tiles[0]];
+      selectedIndex = null;
+      gameStatus.textContent = 'Tap 2 kotak untuk menukar posisinya.';
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      puzzleGrid.innerHTML = '';
+      tiles.forEach((pieceIdx, pos) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'puzzle-tile' + (selectedIndex === pos ? ' selected' : '');
+        const col = pieceIdx % 3;
+        const row = Math.floor(pieceIdx / 3);
+        btn.style.backgroundImage = `url("./assets/puzzle-art.jpg")`;
+        btn.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+        btn.addEventListener('click', () => handleTileClick(pos));
+        puzzleGrid.appendChild(btn);
       });
     }
 
-    playBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (bgAudio.paused) {
-        bgAudio.volume = Math.min(parseFloat(volSlider.value || '0.38'), 0.08);
-        bgAudio.play().then(() => {
-          audioStarted = true;
-          musicBar.classList.add('playing');
-          playBtn.textContent = '❚❚';
-          fadeVolumeTo(parseFloat(volSlider.value || '0.38'), 400);
-        }).catch(() => {});
-      } else {
-        bgAudio.pause();
-        audioStarted = false;
-        musicBar.classList.remove('playing');
-        playBtn.textContent = '▶';
+    function handleTileClick(pos) {
+      if (selectedIndex === null) { selectedIndex = pos; renderPuzzle(); return; }
+      if (selectedIndex === pos) { selectedIndex = null; renderPuzzle(); return; }
+      [tiles[selectedIndex], tiles[pos]] = [tiles[pos], tiles[selectedIndex]];
+      selectedIndex = null;
+      renderPuzzle();
+      if (tiles.every((v, idx) => v === idx)) {
+        launchConfetti(90);
+        setTimeout(() => goToStep(1), 500);
+      }
+    }
+
+    document.getElementById('shuffleBtn').addEventListener('click', shuffleTiles);
+    document.getElementById('skipPuzzleBtn').addEventListener('click', () => goToStep(1));
+
+    // Lilin (bisa diklik & di-tap)
+    const candleWrap = document.getElementById('candleWrap');
+    const blowLabel = document.getElementById('blowLabel');
+    let candleBlown = false;
+
+    function blowCandle() {
+      startMusic();
+      candleBlown = !candleBlown;
+      candleWrap.classList.toggle('blown', candleBlown);
+      blowLabel.textContent = candleBlown ? 'yeay!!' : 'tiup lilinnya';
+      launchConfetti(120);
+    }
+
+    candleWrap.addEventListener('click', blowCandle);
+    candleWrap.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        blowCandle();
       }
     });
 
-    volSlider.addEventListener('input', (e) => {
-      e.stopPropagation();
-      bgAudio.volume = parseFloat(volSlider.value);
+    // Kembali ke awal
+    replayBtn.addEventListener('click', () => {
+      candleBlown = false;
+      candleWrap.classList.remove('blown');
+      blowLabel.textContent = 'tiup lilinnya';
+      letterDone = false;
+      shuffleTiles();
+      goToStep(0);
     });
 
-    renderEnvelopeState();
+    shuffleTiles();
   </script>
 </body>
 </html>
